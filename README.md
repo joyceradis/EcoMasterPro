@@ -1,22 +1,14 @@
 # EcoMaster Pro
 
-**Referência rápida, cálculos e raciocínio estruturado em ecocardiografia.**
+**Estudo de ecocardiografia** · Demonstração educacional
 
-> **English:** Interactive echocardiography learning platform for structured cardiac-imaging education and clinical reasoning.
+[Abrir demonstração](https://joyceradis.github.io/EcoMasterPro/) · [Interface alternativa](index2.html) · [Portfólio](https://github.com/joyceradis)
 
-[**Abrir demonstração**](https://joyceradis.github.io/EcoMasterPro/)
+O EcoMaster Pro organiza referências e cálculos por população e contexto. A proposta é facilitar a consulta aos materiais de ecocardiografia adulta, pediátrica, neonatal e fetal e tornar visíveis os limites de interpretação de cada medida.
 
-## Identidade e limites do projeto
+O projeto explora duas interfaces de estudo. Não oferece assinatura ou atendimento médico. Os exemplos não foram validados para uso assistencial.
 
-**Categoria:** produto independente de educação e referência em ecocardiografia, com **possível modelo comercial por assinatura no futuro**.
-
-O **EcoMaster Pro** não é uma ferramenta de atendimento ecocardiográfico pessoal da autora. A proposta é construir um produto que possa oferecer conteúdo organizado, interpretação contextual e funcionalidades especializadas a profissionais ou estudantes. O público-alvo, a precificação, as licenças, a autenticação de assinantes e a arquitetura comercial ainda devem ser definidos e validados.
-
-Ele **não** pertence automaticamente à Radis nem ao mecanismo de tentativas do Medical Residency Programs. Eventual referência cruzada entre produtos deve decorrer de uma necessidade real, não de proximidade temática.
-
-**Estado:** demonstração educacional e experimentos de interface; assinatura comercial **não implementada**.
-
-**Rastreabilidade:** [histórico do README](https://github.com/joyceradis/EcoMasterPro/commits/main/README.md) · [PRs](https://github.com/joyceradis/EcoMasterPro/pulls?q=is%3Apr).
+> Educational prototype for exploring echocardiography references across different patient populations.
 
 ## Encontrar a implementação
 
@@ -25,8 +17,6 @@ Ele **não** pertence automaticamente à Radis nem ao mecanismo de tentativas do
 | Primeira interface e regras frontend | [`index.html`](index.html) · [`script.js`](script.js) · [`styles.css`](styles.css) |
 | Experimento de interface alternativo | [`index2.html`](index2.html) · [`script-2.js`](script-2.js) · [`styles-v2.css`](styles-v2.css) |
 | Escopo e desenvolvimento do produto | [Objetivo](#objetivo) · [Direção do produto](#direção-do-produto) |
-
-**Identidade:** produto educacional de ecocardiografia, com possibilidade futura de modelo comercial por assinatura. **Não** assumir integração com Radis, atendimento próprio ou assinatura já disponível.
 
 ### Diagrama de orientação · Produto educacional de ecocardiografia
 
@@ -52,8 +42,6 @@ flowchart LR
 | Lógica frontend | JavaScript para filtros, navegação, cálculos e apresentação contextual |
 | Clinical UX | desenho voltado a consulta rápida sem converter número isolado em conclusão diagnóstica |
 | Product thinking | transformação de conhecimento disperso em ferramenta interativa com regras explícitas de uso |
-
-**Portfolio signal:** medical knowledge modeling · JavaScript · clinical education · structured data · clinical UX · product design
 
 O EcoMaster Pro é uma aplicação web educacional criada para organizar parâmetros ecocardiográficos, cálculos derivados e etapas de interpretação em uma interface de consulta rápida. O projeto nasce da interseção entre medicina, educação e design de ferramentas clínicas.
 
