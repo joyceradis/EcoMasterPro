@@ -1,20 +1,39 @@
 # EcoMaster Pro
 
-**Estudo de ecocardiografia** · Demonstração educacional
+**Estúdio de laudos de ecocardiografia** · Demonstração educacional
 
-[Abrir demonstração](https://joyceradis.github.io/EcoMasterPro/) · [Interface alternativa](index2.html) · [Portfólio](https://github.com/joyceradis)
+[Apresentação](https://joyceradis.github.io/EcoMasterPro/) · [Simular um exame](https://joyceradis.github.io/EcoMasterPro/#demo) · [Modo guiado](https://joyceradis.github.io/EcoMasterPro/#guia) · [Referências](referencia.html) · [Calculadoras](referencia.html#calculadoras)
 
-O EcoMaster Pro organiza referências e cálculos por população e contexto. A proposta é facilitar a consulta aos materiais de ecocardiografia adulta, pediátrica, neonatal e fetal e tornar visíveis os limites de interpretação de cada medida.
+A equipe transcreve o ditado na ordem das medidas. O médico confere os achados, seleciona as imagens, escreve a síntese e revisa a versão A4 com a identidade da clínica. O roteiro opcional de aquisição traz orientações por contexto e indica a fonte de cada regra. As sugestões não aparecem no PDF.
 
-O projeto explora duas interfaces de estudo. Não oferece assinatura ou atendimento médico. Os exemplos não foram validados para uso assistencial.
+## Experimentar em três minutos
 
-> Educational prototype for exploring echocardiography references across different patient populations.
+1. Abra a simulação com dados fictícios e personalize a cor e o cabeçalho em **Minha clínica**.
+2. Em **Medidas**, avance com Enter. Use vírgula ou ponto. Refaça o volume do AE e confira se a unidade é mL ou mL/m². O valor informado como indexado não é dividido pela superfície corporal novamente.
+3. Ative **Guia** para ver lembretes de aquisição. Compare o e′ médio por faixa etária em ritmo sinusal. Teste a troca de ritmo e observe a indicação de protocolo específico. Na seção de carótidas, compare o anexo com e sem confirmação da técnica.
+4. Registre os achados ditados, escolha as ilustrações ou imagens de teste e ajuste as legendas e a ordem. Em **Revisão**, compare a descrição com as medidas e escreva a síntese. O PDF usa as mesmas páginas da prévia. A impressão preserva os vetores e o download usa imagens em alta resolução.
+
+## Escopo da demonstração
+
+Apenas ETT adulto e anexo opcional de EIM. Dados fictícios, sem identificadores e sem imagens clínicas reais. Os gráficos cardíacos usam intervalos por técnica e sexo quando aplicáveis. O comparativo só liga dois valores existentes de exames declarados comparáveis. Os traçados da galeria de exemplo são ilustrações programáticas. As regras não classificam automaticamente doenças. Os modelos de texto e as sugestões não foram validados para assistência.
+
+A ficha existe em memória nesta aba. A passagem da secretaria para a revisão é feita no mesmo dispositivo. Não há autenticação, segregação de perfis, base de pacientes, assinatura, reconhecimento de fala, conexão com equipamento ou leitura DICOM. O carregamento de imagens não remove identificadores visíveis. Arquivos de demonstração baixados permanecem sob controle do usuário.
+
+## Base técnica
+
+- [ASE 2025, padronização de laudos](https://www.asecho.org/wp-content/uploads/2025/09/PIIS0894731725002925.pdf) para síntese inicial, identificação, qualidade, medidas e comparação.
+- [ASE/EACVI 2015](https://www.asecho.org/wp-content/uploads/2016/02/2015_ChamberQuantificationREV.pdf) para FEVE biplanar, volume atrial, massa e espessura relativa. SC de Mosteller com kg e cm. Medidas lineares do VE em mm convertidas para cm na fórmula de massa.
+- [ASE 2019, aquisição](https://www.asecho.org/wp-content/uploads/2019/01/2019_Comprehensive-TTE.pdf), [diástole ASE 2025, tabela 6](https://www.asecho.org/wp-content/uploads/2025/07/Left-Ventricular-Diastolic-Function.pdf) e [coração direito ASE 2025](https://www.asecho.org/wp-content/uploads/2026/08/ASE-Right-Heart-Guidelines-May-2025.pdf) para lembretes de planos, idade e Doppler. Os cortes etários de e′ médio são opcionais e não atribuem grau de disfunção.
+- [Regurgitações nativas](https://www.asecho.org/wp-content/uploads/2017/04/2017VavularRegurgitationGuideline.pdf) e [estenose aórtica](https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf) para orientar a revisão multiparamétrica.
+- A ordem de digitação e os limites de entrada são escolhas de interface. Nenhuma sequência é um protocolo universal. A conferência é uma etapa de simulação, sem certificação de completude ou validade clínica.
 
 ## Encontrar a implementação
 
 | Necessidade | Onde consultar |
 |---|---|
-| Primeira interface e regras frontend | [`index.html`](index.html) · [`script.js`](script.js) · [`styles.css`](styles.css) |
+| Estúdio de laudos | [`index.html`](index.html) · [`clinic.css`](clinic.css) · [`clinic.js`](clinic.js) |
+| Fórmulas, roteiro e composição A4 | [`echo-core.js`](echo-core.js) · [`echo-paper.js`](echo-paper.js) · [testes](tests/clinic.test.js) |
+| Biblioteca de referência original | [`referencia.html`](referencia.html) · [`script.js`](script.js) · [`styles.css`](styles.css) |
 | Interface alternativa | [`index2.html`](index2.html) · compartilha [`script.js`](script.js) e [`styles.css`](styles.css) |
 | EIM carotídea nas duas interfaces | [`eim.js`](eim.js) · [`eim-panel.js`](eim-panel.js) · [testes](tests/eim.test.js) |
 | Escopo e desenvolvimento do produto | [Objetivo](#objetivo) · [Direção do produto](#direção-do-produto) |
@@ -114,6 +133,12 @@ Projeto client-side, sem backend obrigatório:
 ```text
 EcoMasterPro/
 ├── index.html
+├── clinic.js
+├── clinic.css
+├── echo-core.js
+├── echo-paper.js
+├── tests/clinic.test.js
+├── referencia.html
 ├── index2.html
 ├── eim.js
 ├── eim-panel.js
@@ -134,7 +159,7 @@ A existência de versões paralelas preserva experimentação de interface sem a
 python3 -m http.server 8000
 ```
 
-Depois acesse `http://localhost:8000`.
+Depois acesse `http://localhost:8000`. Para executar todos os testes, use `node --test tests/*.test.js`.
 
 ## Direção do produto
 
