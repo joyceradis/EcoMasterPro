@@ -128,6 +128,19 @@ const adultReferences = [
       ["Ascendente", "Medida padronizada"],
       ["Seguimento", "Comparar técnica"]
     ]
+  },
+  {
+    domain: "vascular",
+    icon: "activity",
+    title: "Carótidas · EIM",
+    description: "Compare a espessura íntima-média da carótida comum com duas referências por idade e sexo.",
+    tag: "Abrir calculadora de EIM",
+    note: "IMT, CIMT, espessura médio-intimal, desvio padrão, Diaz, Engelen",
+    values: [
+      ["Entrada", "Média de cada lado"],
+      ["Referência", "Média e DP populacional"],
+      ["Simulação", "Z-score e percentil"]
+    ]
   }
 ];
 
@@ -409,7 +422,11 @@ function renderReferenceCards() {
     card.addEventListener("click", () => {
       const index = Number(card.dataset.index);
       const item = items[index];
-      if (item) openDetailDrawer(item);
+      if (item?.domain === "vascular") {
+        document.querySelector('a[href="#eim"]').click();
+      } else if (item) {
+        openDetailDrawer(item);
+      }
     });
   });
 
@@ -418,7 +435,7 @@ function renderReferenceCards() {
 
 function renderCard(item, index) {
   return `
-    <article class="ref-card" data-domain="${escapeHTML(item.domain)}" data-index="${index}" tabindex="0" role="button" aria-label="Abrir detalhes de ${escapeHTML(item.title)}">
+    <article class="ref-card" data-domain="${escapeHTML(item.domain)}" data-index="${index}" tabindex="0" role="button" aria-label="${item.domain === "vascular" ? "Abrir calculadora de" : "Abrir detalhes de"} ${escapeHTML(item.title)}">
       <span class="card-shine" aria-hidden="true"></span>
 
       <div class="ref-top">
@@ -643,6 +660,7 @@ function initModeSwitch() {
       button.classList.add("active");
 
       state.mode = button.dataset.mode || "adulto";
+      setEimMode(state.mode);
 
       const label = {
         adulto: "Adulto",
@@ -860,6 +878,7 @@ function init() {
   initGlobalSearch();
   initModeSwitch();
   initCalculatorListeners();
+  initEimPanel();
   initWorkflow();
   initNavSpy();
   initTheme();

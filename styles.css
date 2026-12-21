@@ -450,7 +450,9 @@ body.dark .hero h1 {
   margin-top: .92rem;
 }
 
-.quick-actions button {
+.quick-actions :is(button, a) {
+  display: inline-flex;
+  align-items: center;
   min-height: 34px;
   padding: .42rem .68rem;
   border-radius: 999px;
@@ -462,12 +464,12 @@ body.dark .hero h1 {
   transition: all .2s var(--ease);
 }
 
-body.dark .quick-actions button {
+body.dark .quick-actions :is(button, a) {
   background: rgba(255, 255, 255, .06);
   color: var(--ink);
 }
 
-.quick-actions button:hover {
+.quick-actions :is(button, a):hover {
   transform: translateY(-2px);
   border-color: rgba(193, 14, 33, .38);
   color: var(--heart);
@@ -1000,6 +1002,11 @@ body.dark .ref-value strong {
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: .05em;
+}
+
+.empty-state[hidden],
+[data-eim-adult][hidden] {
+  display: none;
 }
 
 .empty-state {
@@ -1963,4 +1970,150 @@ body.dark .modal-head h2 {
   .pro-card .card-shine {
     display: none !important;
   }
+}
+
+/* Comparação de EIM carotídea nas duas interfaces */
+#eim {
+  --eim-accent: var(--heart);
+  --eim-curve: #466e89;
+  grid-column: 1 / -1;
+  min-width: 0;
+  scroll-margin-top: 96px;
+  font-variant-numeric: tabular-nums;
+}
+
+body.dark #eim {
+  --eim-accent: #ff8d99;
+  --eim-curve: #97bed9;
+}
+
+#eim:hover { transform: none; }
+#eim:focus-visible { outline: 2px solid var(--eim-curve); }
+#eimClear {
+  padding: .58rem .9rem;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--graphite);
+  font-size: .81rem;
+  font-weight: 750;
+}
+
+#eimClear:hover { border-color: var(--eim-accent); }
+.eim-layout, .eim-context, .eim-measures, #eimResults, .eim-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.eim-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1.4rem; }
+.eim-measures { grid-template-columns: repeat(2, minmax(0, 1fr)) 5.6rem; }
+#eim :is(label, input, select) { min-width: 0; }
+#eim :is(input, select) { padding-inline: .62rem; font-size: 1rem; }
+#eim p, #eim summary {
+  font-size: .82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+#eim .eim-help { margin: .4rem 0 .9rem; font-size: .76rem; }
+#eimMessage { margin-top: .4rem; }
+.eim-average {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .4rem;
+  padding: .75rem;
+  background: var(--heart-soft);
+  border-radius: 13px;
+  font-size: .86rem;
+  font-weight: 750;
+}
+
+#eimMean { font-size: 1.1rem; color: var(--eim-accent); }
+.eim-ref {
+  padding: 1rem;
+  border-radius: 18px;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+
+.eim-ref h4 { font-size: 1.07rem; }
+#eim .eim-ref p { margin-top: .15rem; font-size: .78rem; }
+#eim p.eim-unavailable { margin-top: 1rem; }
+.eim-stats { margin: .9rem 0 0; }
+.eim-stats dt { color: var(--muted); font-size: .76rem; font-weight: 650; }
+.eim-stats dd { margin: .12rem 0 0; font-size: .99rem; font-weight: 750; }
+.eim-score dd { font-size: 1.45rem; letter-spacing: -.03em; }
+.eim-plot {
+  position: relative;
+  height: 68px;
+  color: var(--eim-curve);
+  margin: 1.4rem .35rem 1.9rem;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.eim-plot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.eim-axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font: 500 .68rem "DM Mono", monospace;
+  padding-top: .3rem;
+}
+
+.eim-marker {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  min-height: 2px;
+  width: 2px;
+  color: var(--eim-accent);
+  background: currentColor;
+  font: bold 1rem/1 sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 7px;
+}
+
+.eim-marker::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid var(--bg-2);
+  top: -6px;
+}
+
+#eim .eim-note { margin-top: 1rem; color: var(--graphite); }
+#eim details { margin-top: .9rem; border-top: 1px solid var(--line); }
+#eim summary { padding: .85rem 0 .1rem; color: var(--graphite); font-weight: 750; cursor: pointer; }
+#eim details p { margin-top: .65rem; max-width: 96ch; }
+#eim details a { color: var(--eim-accent); text-decoration: underline; }
+
+@media (max-width: 960px) {
+  .eim-layout { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
+@media (max-width: 650px) {
+  #eim { padding: 1rem; scroll-margin-top: 220px; }
+  .eim-context, .eim-measures, #eimResults { gap: .5rem; }
+  .eim-ref { padding: .7rem; border-radius: 14px; }
+  .eim-ref h4 { font-size: .96rem; }
+  #eim .eim-ref p { min-height: 2.9em; font-size: .71rem; }
+  .eim-plot { height: 44px; }
+  .eim-stats { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+  .eim-stats div { display: flex; align-items: baseline; justify-content: space-between; gap: .2rem; }
+  .eim-stats dt { font-size: .69rem; }
+  .eim-stats dd { font-size: .76rem; }
+  .eim-score dd { font-size: 1.03rem; }
+  .eim-axis { font-size: .61rem; }
+}
+@media (max-width: 385px) {
+  .eim-stats div { display: block; }
+  .eim-measures { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .eim-ref { padding: .6rem; }
+  #eim :is(input, select) { padding-inline: .4rem; }
 }

@@ -15,7 +15,8 @@ O projeto explora duas interfaces de estudo. Não oferece assinatura ou atendime
 | Necessidade | Onde consultar |
 |---|---|
 | Primeira interface e regras frontend | [`index.html`](index.html) · [`script.js`](script.js) · [`styles.css`](styles.css) |
-| Experimento de interface alternativo | [`index2.html`](index2.html) · [`script-2.js`](script-2.js) · [`styles-v2.css`](styles-v2.css) |
+| Interface alternativa | [`index2.html`](index2.html) · compartilha [`script.js`](script.js) e [`styles.css`](styles.css) |
+| EIM carotídea nas duas interfaces | [`eim.js`](eim.js) · [`eim-panel.js`](eim-panel.js) · [testes](tests/eim.test.js) |
 | Escopo e desenvolvimento do produto | [Objetivo](#objetivo) · [Direção do produto](#direção-do-produto) |
 
 ### Diagrama de orientação · Produto educacional de ecocardiografia
@@ -71,6 +72,23 @@ INTERPRETAÇÃO CONTEXTUAL
 - organização de conteúdo para ecocardiografia adulta, pediátrica, neonatal e fetal;
 - interface responsiva para consulta durante estudo ou revisão.
 
+## Carótidas · EIM
+
+[Abrir o simulador](https://joyceradis.github.io/EcoMasterPro/#eim) · [Interface alternativa](https://joyceradis.github.io/EcoMasterPro/index2.html#eim)
+
+No modo adulto, confirme a idade e o sexo compartilhados com a ficha. Selecione a unidade das medidas e informe a EIM média de cada carótida comum em segmento sem placa. A ordem dos lados é indiferente. A unidade selecionada se aplica aos dois números digitados.
+
+O módulo calcula a média bilateral em mm, mostra a média e o desvio padrão (DP) da população de referência e estima Z e percentil pela distribuição normal. O DP apresentado é entre indivíduos de mesma idade e sexo na referência, distinto da dispersão das medidas ao longo de um segmento. O cálculo roda no navegador. O módulo não armazena os valores, não analisa imagens e não acrescenta resultados ao laudo.
+
+| Referência | Método | Faixas implementadas |
+|---|---|---|
+| [Diaz et al., 2018](https://pmc.ncbi.nlm.nih.gov/articles/PMC5832113/) · equações 1 e 2 de A-CIMT, tabelas 5 e 6 | Argentina, detecção semiautomática na parede distante em fim de diástole | 18–75 anos no sexo feminino, 18–80 no masculino |
+| [Engelen et al., 2013](https://doi.org/10.1093/eurheartj/ehs380) · equações 1 a 4, tabela 3 | Multicêntrico, echo-tracking, valores convertidos de µm para mm | 18–85 anos em ambos os sexos |
+
+Os limites de entrada de 0,10 mm até menos de 1,50 mm por lado são uma proteção do simulador contra enganos de unidade e uso de medidas focais. Não definem normalidade ou placa. O resultado depende do protocolo, da amostra e do método. Uma distância pontual serve apenas para simulação. A [diretriz brasileira de 2025, seção 4.5](https://pmc.ncbi.nlm.nih.gov/articles/PMC12674852/) discute os limites da EIM na estratificação de risco.
+
+Execute `node --test tests/eim.test.js` com Node.js 18 ou mais recente para verificar as equações e os casos de borda.
+
 ## Princípios
 
 **Cálculo não é diagnóstico.** O resultado numérico é uma camada do raciocínio, não sua conclusão.
@@ -97,6 +115,9 @@ Projeto client-side, sem backend obrigatório:
 EcoMasterPro/
 ├── index.html
 ├── index2.html
+├── eim.js
+├── eim-panel.js
+├── tests/eim.test.js
 ├── script.js
 ├── script-2.js
 ├── styles.css

@@ -14,7 +14,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=eim1" />
 </head>
 
 <body class="dark-mode">
@@ -87,6 +87,7 @@
               <button type="button" data-search-shortcut="Massa VE">Massa VE</button>
               <button type="button" data-search-shortcut="VD">VD</button>
               <button type="button" data-search-shortcut="Z-score">Z-score</button>
+              <a href="#eim" data-eim-adult>Carótidas · EIM</a>
             </div>
           </div>
         </div>
@@ -158,6 +159,7 @@
           <button class="chip" type="button" data-domain="valvas">Valvas</button>
           <button class="chip" type="button" data-domain="hemo">Hemodinâmica</button>
           <button class="chip" type="button" data-domain="aorta">Aorta</button>
+          <button class="chip" type="button" data-domain="vascular" data-eim-adult>Carótidas</button>
         </div>
 
         <div class="cards-grid" id="adultCards"></div>
@@ -361,6 +363,7 @@
               <span>Pro</span>
             </button>
           </article>
+          <article class="calc-card" id="eim" data-eim-adult tabindex="-1" aria-labelledby="eimTitle"></article>
         </div>
       </div>
     </section>
@@ -491,6 +494,8 @@
 
   <div class="toast" id="toast"></div>
 
-  <script src="script.js"></script>
+  <script src="eim.js"></script>
+  <script src="eim-panel.js"></script>
+  <script src="script.js?v=eim1"></script>
 </body>
 </html>
