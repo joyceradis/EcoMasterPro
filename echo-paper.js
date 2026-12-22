@@ -96,6 +96,11 @@ const EchoPaper = (() => {
     if(d.indication){y+=2;paragraph("Indicação clínica — "+d.indication)}
     section("Síntese médica");
     paragraph(d.summary?.trim()||"Aguardando a interpretação do médico responsável.",true);
+    if(x.aortic.note){
+      ensure(37+21*Math.min(3,wrap(x.aortic.note,685).length));
+      section("Observação ao clínico");
+      paragraph(x.aortic.note);
+    }
     if(d.prior && d.comparison && !x.errors.priorDate)paragraph("Comparação com "+brDate(d.priorDate)+" — "+d.comparison);
     if(d.charts&&x.indicators.length){
       const prev=x.indicators.some(i=>isNum(i.old));

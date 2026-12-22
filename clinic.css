@@ -141,6 +141,9 @@ small.error:empty{display:none}
 #guidePanel a,.fields a,.extras button,#dialogBody a,.inline-action{font-size:13px;font-weight:650;color:var(--teal);text-decoration:underline;text-underline-offset:3px}
 #guidePanel p{color:#264e4d;font-size:13px;margin:5px 0}
 #guidePanel summary,.fields details>summary{cursor:pointer;font-weight:650;font-size:14px}
+.as-evidence,.as-discussion{background:var(--tint);border-radius:10px;color:var(--teal);padding:13px 15px;margin:10px 0}
+.as-evidence p,.as-discussion p{color:#264e4d;font-size:13px;margin:9px 0}
+.as-discussion .check{border-top:1px solid #b9d7d0;padding-top:11px}
 #guidePanel details{padding-top:9px;margin-top:9px;border-top:1px solid #26666326}
 #guidePanel .label{color:var(--teal);font-size:10px;margin-bottom:6px}
 .inline-action{margin:4px 10px 6px 0}
