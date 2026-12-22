@@ -4,7 +4,7 @@
 
 [Apresentação](https://joyceradis.github.io/EcoMasterPro/) · [Simular um exame](https://joyceradis.github.io/EcoMasterPro/#demo) · [Modo guiado](https://joyceradis.github.io/EcoMasterPro/#guia) · [Referências](referencia.html) · [Calculadoras](referencia.html#calculadoras)
 
-A equipe transcreve o ditado na ordem das medidas. O médico confere os achados, seleciona as imagens, escreve a síntese e revisa a versão A4 com a identidade da clínica. O roteiro opcional de aquisição traz orientações por contexto e indica a fonte de cada regra. As sugestões não aparecem no PDF.
+A equipe transcreve o ditado na ordem das medidas. O médico confere os achados, seleciona as imagens, escreve a síntese e revisa a versão A4 com a identidade da clínica. Os lembretes do Guia ficam fora do PDF. Na revisão da estenose aórtica, o médico pode incluir uma observação ao clínico por exame.
 
 ## Experimentar em três minutos
 
@@ -12,6 +12,22 @@ A equipe transcreve o ditado na ordem das medidas. O médico confere os achados,
 2. Em **Medidas**, avance com Enter. Use vírgula ou ponto. Refaça o volume do AE e confira se a unidade é mL ou mL/m². O valor informado como indexado não é dividido pela superfície corporal novamente.
 3. Ative **Guia** para ver lembretes de aquisição. Compare o e′ médio por faixa etária em ritmo sinusal. Teste a troca de ritmo e observe a indicação de protocolo específico. Na seção de carótidas, compare o anexo com e sem confirmação da técnica.
 4. Registre os achados ditados, escolha as ilustrações ou imagens de teste e ajuste as legendas e a ordem. Em **Revisão**, compare a descrição com as medidas e escreva a síntese. O PDF usa as mesmas páginas da prévia. A impressão preserva os vetores e o download usa imagens em alta resolução.
+
+## Estenose aórtica nativa
+
+Abra [o caso fictício](index.html#aortica) ou escolha **Revisar caso de estenose aórtica** na apresentação. A síntese do exemplo já está preenchida. Se mudar o cenário, revise também a síntese.
+
+1. Em **Medidas → Valva aórtica**, registre a velocidade máxima e o gradiente médio obtido pelo traçado do Doppler contínuo em toda a ejeção. A velocidade de pico sozinha não fornece o gradiente médio.
+2. Informe a área e, se disponível, o volume sistólico indexado. Para conferir a área, ative a equação de continuidade. O cálculo usa o diâmetro da via de saída do VE em mm e as duas integrais velocidade-tempo em cm. O volume sistólico em mL é π × (diâmetro / 20)² × VTI da via de saída. Divida pelo VTI aórtico para obter a área em cm² ou pela superfície corporal para obter o volume sistólico indexado. A tabela identifica a origem dos valores. Desativar o cálculo recupera as medidas manuais.
+3. Em **Revisão → Estenose aórtica nativa**, escolha o cenário informado pelo médico. O sistema não deduz sintomas do texto livre. O caso moderado com sintomas permite revisar o rascunho após conferir os dados de um adulto, velocidade, gradiente, área e condições de fluxo. Marque **Incluir esta observação** para vê-la após a síntese. O texto é independente da descrição manual.
+4. Teste uma área de 0,9 cm² com gradiente de 31 mmHg. O alerta pede a revisão de possível estenose importante de baixo gradiente. Ele fica fora do laudo. Mudar as medidas aórticas ou o contexto clínico desmarca a conferência e a inclusão. Uma ficha nova começa sem essas opções.
+
+### Como interpretar os avisos
+
+- A [Diretriz Brasileira de Valvopatias de 2026](https://doi.org/10.36660/abc.20260796) discute erros de medida e baixo gradiente no quadro 22 e na seção 6.1. Para conferir o cenário informado, o simulador usa a área de 1,1 a 1,5 cm² e o gradiente médio de 25 a 39 mmHg do quadro 28. A velocidade de 3,0 a menos de 4,0 m/s segue a [EACVI/ASE 2017, tabela 3 e figura 8](https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf). Há diferenças entre os documentos, inclusive no limite inferior do gradiente. Um alerta pede revisão integrada, sem atribuir grau.
+- Na seção 6.6, página 44, a SBC admite considerar TAVI para alívio sintomático em casos selecionados com disfunção ventricular e classe funcional III ou IV persistente apesar do tratamento otimizado. A frase sobre discussão pelo Heart Team exige confirmação explícita desse cenário pelo médico, separada da observação geral.
+- **Limite do exemplo educacional.** Para oferecer a frase adicional, o simulador restringe o exemplo a medidas nas faixas acima, volume sistólico indexado documentado acima de 35 mL/m² e FEVE abaixo de 50% com método registrado. São escolhas conservadoras de interface. A presença ou ausência da frase não estabelece indicação nem contraindicação de TAVI.
+- O [PROGRESS](https://doi.org/10.1056/NEJMoa2607326), publicado em novembro de 2026, avaliou uma população selecionada com pelo menos uma característica de risco. Houve redução do desfecho combinado de morte ou evento de insuficiência cardíaca em dois anos, sem redução demonstrada da mortalidade isolada. Os resultados ficam na área educativa.
 
 ## Escopo da demonstração
 
@@ -33,6 +49,7 @@ A ficha existe em memória nesta aba. A passagem da secretaria para a revisão �
 |---|---|
 | Estúdio de laudos | [`index.html`](index.html) · [`clinic.css`](clinic.css) · [`clinic.js`](clinic.js) |
 | Fórmulas, roteiro e composição A4 | [`echo-core.js`](echo-core.js) · [`echo-paper.js`](echo-paper.js) · [testes](tests/clinic.test.js) |
+| Conferência aórtica e observação opcional | [Caso fictício](index.html#aortica) · [testes](tests/aortic.test.js) |
 | Biblioteca de referência original | [`referencia.html`](referencia.html) · [`script.js`](script.js) · [`styles.css`](styles.css) |
 | Interface alternativa | [`index2.html`](index2.html) · compartilha [`script.js`](script.js) e [`styles.css`](styles.css) |
 | EIM carotídea nas duas interfaces | [`eim.js`](eim.js) · [`eim-panel.js`](eim-panel.js) · [testes](tests/eim.test.js) |
@@ -138,6 +155,7 @@ EcoMasterPro/
 ├── echo-core.js
 ├── echo-paper.js
 ├── tests/clinic.test.js
+├── tests/aortic.test.js
 ├── referencia.html
 ├── index2.html
 ├── eim.js

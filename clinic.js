@@ -76,8 +76,9 @@
     if(busy)return;
     function open(){
       const old=d;
-      d=sample?C.sample():C.blank();
-      if(sample){d.color=defaultDemo.color;d.pictures=[0,1,2].map(schematic)}
+      d=sample==="aortic"?C.aorticSample():sample?C.sample():C.blank();
+      if(sample)d.color=defaultDemo.color;
+      if(sample===true)d.pictures=[0,1,2].map(schematic);
       if(old&&!old.sample&&!sample)for(const k of ["clinic","doctor","specialty","color","logo"])d[k]=old[k];
       approved=false;guide=guided;dirty=false;revision++;backStage=0;
       showWork(target);
@@ -107,7 +108,7 @@
   const grid=(...h)=>`<div class="grid">${h.join("")}</div>`;
   const error=k=>`<small class="error" data-error="${k}"></small>`;
   const input=(k,t,ph="",max=70,full=false,type="text")=>`<label class="${full?"full":""}">${t}<input autocomplete="off" data-key="${k}" type="${type}" maxlength="${max}" value="${S(d[k])}" placeholder="${S(ph)}">${error(k)}</label>`;
-  const area=(k,t,ph="",len=450,rows=3)=>`<label class="full">${t}<textarea autocomplete="off" data-key="${k}" rows="${rows}" maxlength="${len}" placeholder="${S(ph)}">${S(d[k])}</textarea></label>`;
+  const area=(k,t,ph="",len=450,rows=3,value=d[k])=>`<label class="full">${t}<textarea autocomplete="off" data-key="${k}" rows="${rows}" maxlength="${len}" placeholder="${S(ph)}">${S(value)}</textarea></label>`;
   const select=(k,title,opts,full=false,optional=true)=>`<label class="${full?"full":""}">${title}<select data-key="${k}">${optional?'<option value="">Selecionar</option>':""}${opts.map(opt=>{
     const [v,l]=Array.isArray(opt)?opt:[opt,opt];
     return `<option value="${S(v)}" ${v===d[k]?"selected":""}>${S(l)}</option>`;
@@ -142,7 +143,14 @@
         act("redoLA","Refazer medida do AE","inline-action")+
         (d.previousLA?`<small class="note">Antes da repetição · ${S(d.previousLA)}. Só o novo valor vai ao laudo.</small>`:""),"volumes")+
       group("Ritmo e débito",numbers("hr","co")+check("showCO","Incluir o débito informado pelo aparelho no laudo."),"volumes")+
-      group("Doppler",numbers("e","a","septE","latE","tapse","sPrime","fac","tr","av","grad","ava","vc")+strip("dopStats"),"doppler")+
+      group("Doppler",numbers("e","a","septE","latE","tapse","sPrime","fac","tr","vc")+strip("dopStats"),"doppler")+
+      group("Valva aórtica",numbers("av","grad")+
+        '<p>Confira o alinhamento em múltiplas janelas e o traçado do envelope do Doppler contínuo. Registre o gradiente médio de toda a ejeção.</p>'+
+        check("asCalc","Usar a equação de continuidade para recalcular a área valvar.")+
+        (d.asCalc?numbers("lvotD","lvotVti","avVti")+strip("asStats")+
+          '<p>Confira o diâmetro da via de saída do VE (VSVE) em mm e os VTIs em cm. Peso e altura permitem indexar o volume sistólico. Os cálculos substituem os valores manuais no laudo enquanto esta opção estiver ativa.</p>':
+          numbers("ava","svi")+'<p>Informe o volume sistólico já indexado da via de saída do VE, se disponível. Em Revisão, o médico pode incluir uma observação ao clínico.</p>')+
+        (d.asContext?'<button class="inline-action" data-step="4">Voltar à revisão médica</button>':""),"doppler")+
       group("Carótidas",check("imtOn","Adicionar anexo de EIM carotídea.")+
         (d.imtOn?grid(select("imtMethod","Técnica de aquisição",[
           ["point","Distância pontual / desconhecida"],["diaz","Modo B semiautomático · Diaz"],["engelen","Echo-tracking · Engelen"]],true,false),
@@ -189,11 +197,47 @@ function gallery(){
       <h3>${d.pictures.filter(p=>p.chosen).length} de ${d.pictures.length} selecionadas</h3>
       <div class="pictures">${pics}</div>${!pics?'<p>Não haverá página de imagens enquanto nenhuma for escolhida.</p>':""}`;
   }
+  function aorticPanel(){
+    const a=x.aortic, n=x.n;
+    const context=grid(select("asContext","Cenário informado pelo médico",[
+      ["","Não informado ou não se aplica"],["symptomatic","Moderada com sintomas"],
+      ["asymptomatic","Moderada sem sintomas"],["unknown","Moderada · sintomas não informados"]
+    ],true,false));
+    let content=context;
+    if(d.asContext){
+      const values=[["V. máx.",n.av,"m/s"],["Grad. médio",n.grad,"mmHg"],["Área",n.ava,"cm²"],
+        ["VS indexado",n.svi,"mL/m²"],["FEVE",x.ef,"%"]];
+      content+=`<div class="strip">${values.map(([k,v,u])=>`<span>${k} <strong>${isNum(v)?F(v)+" "+u:"—"}</strong></span>`).join("")}</div>`+
+        act("recheckAo","Conferir medidas no Doppler","inline-action");
+      const alerts=[...a.alerts];
+      if(!a.complete)alerts.unshift("Confira os campos pendentes ou inválidos ("+a.missing.join(", ")+").");
+      if(alerts.length)content+=`<div class="alert">${alerts.map(S).join("<br>")}</div>`;
+      content+=`<p>Reveja o traçado do gradiente médio em múltiplas janelas. Confira o diâmetro e o VTI da via de saída do VE e o VTI aórtico para recalcular a área. Integre fluxo, pressão arterial e FEVE.</p>
+        <details class="as-evidence"><summary>Critérios de revisão e evidências sobre TAVI</summary>
+          <p>O quadro 28 da SBC descreve área de 1,1 a 1,5 cm² e gradiente médio de 25 a 39 mmHg. Para a velocidade, a revisão usa 3,0 a menos de 4,0 m/s (EACVI/ASE). O grau depende da avaliação integrada.</p>
+          <p>A SBC (seção 6.6, p. 44) admite considerar TAVI para alívio de sintomas em casos selecionados com disfunção ventricular e classe funcional III ou IV persistente apesar de terapia otimizada.</p>
+          <p>Por escolha do simulador, a frase opcional sobre TAVI só é oferecida com medidas nas faixas acima, volume sistólico indexado acima de 35 mL/m² e FEVE abaixo de 50% com método informado. Esses filtros não definem elegibilidade clínica.</p>
+          <p>O estudo PROGRESS avaliou pacientes selecionados com fatores de risco. Houve menos eventos no desfecho combinado de morte ou evento de insuficiência cardíaca em dois anos, sem redução demonstrada da mortalidade isolada. Sintomas por si só não indicam TAVI.</p>
+          ${source("valves")}<br>${source("aortic")}<br>${source("progress")}
+        </details>`;
+      if(a.symptomatic && a.complete){
+        content+=check("asChecked","Conferi o gradiente médio, a área valvar e as condições de fluxo.");
+        if(a.checked){
+          content+=grid(area("asNote","Observação ao clínico · rascunho editável","Escreva a observação ou desmarque a inclusão.",500,5,a.draft))+
+            check("showAsNote","Incluir esta observação no laudo e no PDF.");
+          if(a.offerDiscussion)content+=`<div class="as-discussion"><h4>Discussão pelo Heart Team</h4>
+            <p>${S(a.discussion)}</p>`+check("asTavi","Confirmo disfunção ventricular e classe funcional III ou IV apesar de terapia otimizada. Incluir também a frase sobre TAVI.")+"</div>";
+        }
+      }else if(!a.symptomatic)content+="<p>A observação sobre sintomas fica desligada neste cenário.</p>";
+    }
+    return group("Estenose aórtica nativa",content,"review","Revisão opcional por exame. Somente o texto selecionado pelo médico aparece no laudo.");
+  }
   function review(){
     const stale=d.custom!=null&&d.baseText!==x.generated;
     return group("Síntese médica",grid(area("summary","Impressão do médico","Integre função de VE e VD, valvas, achados relevantes e comparação quando disponível.",500,4))+
       check("charts","Mostrar os gráficos de referência na primeira página.")+check("showCO","Incluir débito informado, se disponível."),"review",
       "A síntese abre o laudo. O sistema não presume achados normais nem emite uma conclusão diagnóstica.")+
+      aorticPanel()+
       group("Descrição detalhada",d.custom==null?
         `<div id="generated" class="autotext"></div>${act("customize","Editar a descrição","inline-action")}`:
         `${stale?'<div class="alert">A descrição automática mudou desde sua edição. Confira o novo texto antes de manter a versão manual.</div><div id="generated" class="autotext"></div>':""}
@@ -234,7 +278,7 @@ function gallery(){
     const panel=$("#guidePanel");panel.hidden=!guide;
     if(!guide)return;
     let list=C.guide(d,x);
-    const fieldSource={av:"aortic",grad:"aortic",ava:"aortic",tr:"right",tapse:"right",sPrime:"right",fac:"right",septE:"dias",latE:"dias",e:"dias",a:"dias",rv:"right",lavi:"study",lav:"study"};
+    const fieldSource={av:"aortic",grad:"aortic",ava:"aortic",svi:"aortic",lvotD:"aortic",lvotVti:"aortic",avVti:"aortic",tr:"right",tapse:"right",sPrime:"right",fac:"right",septE:"dias",latE:"dias",e:"dias",a:"dias",rv:"right",lavi:"study",lav:"study"};
     const matches=list.filter(t=>t.group===focusGroup);
     matches.sort((a,b)=>Number(b.source===fieldSource[focusKey])-Number(a.source===fieldSource[focusKey]));
     if(matches.length)list=[...matches,...list.filter(t=>t.group!==focusGroup)];
@@ -270,6 +314,7 @@ function gallery(){
     output("efStats",[["FEVE · Simpson",x.ef,"%",1]]);
     output("laStats",[["VAEi",x.lavi,"mL/m²",1]]);
     output("dopStats",[["E/A",x.ea,""],["e′ médio",x.annulus,"cm/s"],["E/e′",x.ee,""]]);
+    output("asStats",[["Área calculada",x.n.ava,"cm²"],["VS indexado",x.n.svi,"mL/m²"]]);
     output("imtStats",[["Média",x.carotid?.mm,"mm",3],["Z",d.imtCurves?x.carotid?.row?.z:null,""]]);
     if($("#generated"))$("#generated").textContent=x.generated||"Aguardando medidas e achados.";
     let index=current;
@@ -379,6 +424,17 @@ function gallery(){
     if(key==="imtMethod")d.imtCurves=false;
     if(key==="prior"&&!next)d.comparable=false;
     if(key==="laMode"){d.laBiplane=false;d.previousLA=""}
+    if(["asContext","age","sex","weight","height","av","grad","ava","svi","asCalc","lvotD","lvotVti","avVti",
+      "sys","dia","hr","ef","method","edv","esv","rhythm","quality","indication"].includes(key)){
+      d.asChecked=false;
+    }
+    if(!d.asChecked)d.showAsNote=false;
+    if(!d.showAsNote)d.asTavi=false;
+    if(["asContext","asChecked","showAsNote","asCalc"].includes(key)){
+      refreshForm();
+      editor.querySelector(`[data-key="${key}"]`).focus({preventScroll:true});
+      return;
+    }
     if(["prior","method","laMode","imtOn","imtMethod","unit"].includes(key))refreshForm();
     else refresh(true);
   }
@@ -397,6 +453,12 @@ function gallery(){
       case "fresh":return begin();
       case "demo":return begin(true);
       case "guideDemo":return begin(true,1,true);
+      case "aorticDemo":return begin("aortic",4);
+      case "recheckAo":{
+        go(1);
+        const field=editor.querySelector('[data-key="av"]');
+        field.focus({preventScroll:true});field.scrollIntoView({block:"center",behavior:"instant"});return;
+      }
       case "typeDemo":return begin(true,1);
       case "photoDemo":return begin(true,3);
       case "brandDemo":return begin(true,5);
@@ -435,6 +497,7 @@ function gallery(){
     if(location.hash==="#exame")d?showWork(stage):begin();
     else if(location.hash==="#demo")begin(true);
     else if(location.hash==="#guia")begin(true,1,true);
+    else if(location.hash==="#aortica")begin("aortic",4);
     else if(oldRoutes.includes(location.hash))location.replace("referencia.html"+location.hash);
   }
   window.addEventListener("hashchange",route);

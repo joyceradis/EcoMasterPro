@@ -10,6 +10,8 @@ const EchoCore = (() => {
     right: ["ASE 2025 · Coração direito", "https://www.asecho.org/wp-content/uploads/2026/08/ASE-Right-Heart-Guidelines-May-2025.pdf"],
     mitral: ["ASE 2017 · Regurgitações", "https://www.asecho.org/wp-content/uploads/2017/04/2017VavularRegurgitationGuideline.pdf"],
     aortic: ["EACVI/ASE 2017 · Estenose aórtica", "https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf"],
+    valves: ["SBC 2026 · Quadros 22 e 28 e seção 6.6", "https://doi.org/10.36660/abc.20260796"],
+    progress: ["PROGRESS · NEJM 2026", "https://doi.org/10.1056/NEJMoa2607326"],
     carotid: ["SBC 2025 · Seção 4.5.2", "https://pmc.ncbi.nlm.nih.gov/articles/PMC12674852/"],
     diaz: ["Diaz et al. 2018", "https://pmc.ncbi.nlm.nih.gov/articles/PMC5832113/"],
     engelen: ["Engelen et al. 2013", "https://doi.org/10.1093/eurheartj/ehs380"]
@@ -30,7 +32,10 @@ const EchoCore = (() => {
     tapse: ["TAPSE", "mm", 0, 70], sPrime: ["S′ do VD", "cm/s", 0, 60],
     fac: ["FAC do VD", "%", 0, 100], tr: ["V. máx. da IT", "m/s", 0.1, 9],
     av: ["V. máx. aórtica", "m/s", 0.1, 9], grad: ["Gradiente médio Ao", "mmHg", 0, 250],
-    ava: ["Área valvar aórtica", "cm²", 0.01, 10], vc: ["Vena contracta mitral", "mm", 0, 60],
+    ava: ["Área valvar aórtica", "cm²", 0.01, 10], svi: ["Volume sistólico indexado", "mL/m²", 0.1, 300],
+    lvotD: ["Diâmetro da VSVE", "mm", 5, 80], lvotVti: ["VTI da VSVE", "cm", 0.1, 200],
+    avVti: ["VTI aórtico", "cm", 0.1, 500],
+    vc: ["Vena contracta mitral", "mm", 0, 60],
     oldEF: ["FEVE anterior", "%", 0, 100], oldLA: ["VAEi anterior", "mL/m²", 1, 600],
     oldMass: ["IMVE anterior", "g/m²", 1, 950]
   };
@@ -39,7 +44,7 @@ const EchoCore = (() => {
     ["Função e volumes", ["ef","edv","esv","lavi","lav","hr","co"]],
     ["Fluxo mitral e Doppler tecidual", ["e","a","septE","latE"]],
     ["Coração direito", ["tapse","sPrime","fac","tr"]],
-    ["Valvas", ["av","grad","ava","vc"]]
+    ["Valvas", ["av","grad","lvotD","lvotVti","avVti","ava","svi","vc"]]
   ];
   const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo" }).format(new Date());
   function blank() {
@@ -61,6 +66,15 @@ const EchoCore = (() => {
       imtComment:"Médias da parede distante das carótidas comuns, em segmentos livres de placa.",
       sample:true };
   }
+  function aorticSample() {
+    return {...blank(), sample:true, clinic:"Clínica Aurora", doctor:"Equipe de ecocardiografia",
+      caseId:"Exemplo 02", code:"ECO-002", age:"78", sex:"female", height:"162", weight:"63",
+      indication:"Dispneia aos esforços. Reavaliação da valva aórtica.", rhythm:"Sinusal", quality:"Boa",
+      sys:"128", dia:"74", hr:"72", ef:"42", method:"Simpson biplanar", av:"3,6", grad:"31", ava:"1,2", svi:"38",
+      other:"Valva aórtica tricúspide, com calcificação e redução da abertura sistólica.",
+      summary:"Estenose aórtica moderada. Função sistólica do ventrículo esquerdo reduzida.",
+      asContext:"symptomatic"};
+  }
   const isNum = Number.isFinite;
   const safe = v => String(v ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"")
     .replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -73,9 +87,50 @@ const EchoCore = (() => {
   const sexName = value => ({female:"Feminino",male:"Masculino"}[value] || "");
   const present = v=> String(v ?? "").trim() !== "";
   const groupText = pairs => pairs.filter(([label,val])=>isNum(val)).map(([label,val,u])=>label+" "+fmt(val)+" "+u).join(", ");
+  const continuityKeys=["lvotD","lvotVti","avVti"];
+  function continuity(n,bsa,errors) {
+    for(const k of continuityKeys){
+      if(!isNum(n[k])&&!errors[k])errors[k]="Medida necessária para a equação de continuidade.";
+    }
+    if(!continuityKeys.every(k=>isNum(n[k])))return;
+    // Diâmetro em mm para raio em cm. As duas integrais são expressas em cm.
+    const stroke=Math.PI*(n.lvotD/20)**2*n.lvotVti;
+    const ava=stroke/n.avVti;
+    const svi=bsa?stroke/bsa:null;
+    if(ava<fields.ava[2] || ava>fields.ava[3] || (bsa && (svi<fields.svi[2] || svi>fields.svi[3]))){
+      errors.lvotD="Resultado fora dos limites da simulação. Confira unidades, diâmetro e VTIs.";
+      return;
+    }
+    n.ava=ava;
+    if(bsa)n.svi=svi;
+  }
+  // O cenário é informado pelo médico. As faixas conferem o modelo de texto, sem atribuir grau ou indicar intervenção.
+  function aorticReview(d,n,ef) {
+    const symptomatic=d.asContext==="symptomatic";
+    const missing=["age","av","grad","ava"].filter(k=>!isNum(n[k])).map(k=>fields[k][0]);
+    const complete=!missing.length;
+    const alerts=[];
+    if(isNum(n.ava)&&n.ava<=1 && isNum(n.grad)&&n.grad<40)
+      alerts.push("Área ≤ 1,0 cm² com gradiente médio < 40 mmHg. Exclua erros de medida e investigue possível estenose importante de baixo gradiente.");
+    if(n.av>=4 || n.grad>=40)
+      alerts.push("Velocidade ≥ 4 m/s ou gradiente médio ≥ 40 mmHg. Reavalie o grau informado e as condições de fluxo.");
+    // Quadro 28 da SBC para área e gradiente. Tabela 3 da EACVI/ASE para velocidade.
+    if(complete && !alerts.length && (n.grad<25||n.grad>39||n.ava<1.1||n.ava>1.5||n.av<3))
+      alerts.push("Há medidas fora das faixas de referência do modelo. Confira a concordância entre área, velocidade e gradiente antes de manter o grau informado.");
+    if(isNum(n.svi)&&n.svi<=35)alerts.push("Volume sistólico indexado ≤ 35 mL/m². Confira o fluxo e interprete o gradiente em conjunto com a FEVE.");
+    const draft=d.asNote??"Diante dos sintomas relatados, sugere-se correlação clínica e investigação de outras causas. Se houver discordância entre o quadro clínico e os achados ecocardiográficos, recomenda-se rever o gradiente médio transvalvar, a área valvar aórtica pela equação de continuidade e o fluxo.";
+    const checked=symptomatic && complete && d.asChecked===true;
+    const include=checked && d.showAsNote===true;
+    // Frase opcional restrita ao exemplo com FEVE reduzida e confirmação clínica explícita.
+    const offerDiscussion=include && !alerts.length && isNum(n.svi) && isNum(ef) && ef<50 && !!d.method;
+    const discussion="Na presença de disfunção ventricular e sintomas persistentes em classe funcional III ou IV apesar do tratamento otimizado, considerar discussão pelo Heart Team sobre eventual benefício da TAVI para alívio dos sintomas.";
+    const note=include && draft.trim() ? [draft.trim(),offerDiscussion&&d.asTavi===true?discussion:""].filter(Boolean).join(" ") : "";
+    return {symptomatic,missing,complete,alerts,checked,include,draft,offerDiscussion,discussion,note};
+  }
   function assess(d) {
     const errors = {}, n = {};
     for (const [key, [label,unit,min,max]] of Object.entries(fields)) {
+      if(d.asCalc?["ava","svi"].includes(key):continuityKeys.includes(key))continue;
       if ((key.startsWith("old") && !d.prior) || (key==="lav" && d.laMode!=="raw") ||
           (["edv","esv"].includes(key) && d.method!=="Volumes biplanares") ||
           (key==="ef" && d.method==="Volumes biplanares") ||
@@ -91,6 +146,7 @@ const EchoCore = (() => {
     if(n.esv>n.edv) errors.esv="VSF maior que VDF. Confira os volumes.";
     if(d.prior && (!d.priorDate || !d.date || d.priorDate>=d.date)) errors.priorDate="O comparativo precisa de uma data anterior à do exame.";
     const bsa=n.height&&n.weight? Math.sqrt(n.height*n.weight/3600) : null;
+    if(d.asCalc)continuity(n,bsa,errors);
     const grams=n.dd&&n.sept&&n.pw ? .8*1.04*(((n.dd+n.sept+n.pw)/10)**3-(n.dd/10)**3)+.6 : null;
     const mass=grams&&bsa ? grams/bsa : null;
     const rwt=n.dd&&n.pw ? 2*n.pw/n.dd : null;
@@ -130,6 +186,7 @@ const EchoCore = (() => {
         if(k==="ef") return add("Fração de ejeção do VE",ef,"%",d.method||"Método não informado",1);
         if(k==="lavi") return add("Volume do AE indexado",lavi,"mL/m²",d.laMode==="raw"?"Volume / SC":"Informado pelo aparelho",1);
         const [label,unit]=fields[k];
+        if(k==="ava"||k==="svi")return add(label,n[k],unit,d.asCalc?(k==="ava"?"Continuidade":"VS da VSVE / SC"):"Informado");
         add(label,n[k],unit,k==="rv"?"A4C focada":k==="vc"?"Largura":k==="lav"&&d.laBiplane?"Biplanar":"");
       });
       if(keys.includes("dd")) {
@@ -160,7 +217,8 @@ const EchoCore = (() => {
     if(d.showCO&&n.co) write("Hemodinâmica",[`Débito cardíaco informado de ${fmt(n.co)} L/min.`]);
     if(d.limitations)write("Limitações",[d.limitations]);
     const generated=blocks.map(([label,t])=>label+"\n"+t).join("\n\n");
-    return {n,bsa,grams,mass,rwt,lavi,ef,ea,ee,annulus,indicators,carotid,rows,blocks,generated,errors,previous};
+    const aortic=aorticReview(d,n,ef);
+    return {n,bsa,grams,mass,rwt,lavi,ef,ea,ee,annulus,indicators,carotid,rows,blocks,generated,errors,previous,aortic};
   }
 function guide(d, x) {
     const {n,ef,lavi,annulus}=x;
@@ -190,7 +248,7 @@ function guide(d, x) {
     }
     if(n.tr>=2.8)tip("doppler","Velocidade da IT a partir de 2,8 m/s","Reconfira o envelope completo por Doppler contínuo em múltiplas janelas. Verifique obstrução da via de saída, VD, septo, artéria pulmonar, AD e VCI. Esta velocidade isolada não confirma hipertensão pulmonar.","right");
     if(!isNum(n.tapse)||(!isNum(n.fac)&&!isNum(n.sPrime)))tip("doppler","Função do VD","Integre um parâmetro longitudinal, como TAPSE ou S′, a uma avaliação de função global, como FAC se viável. Reveja o alinhamento e a janela focada.","right");
-    if(n.av>=2.6||n.grad>=20||isNum(n.ava)&&n.ava<=1.5)tip("doppler","Rever a hemodinâmica aórtica","Examine múltiplas janelas com Doppler contínuo, incluindo paraesternal direita se viável. Documente maior velocidade, gradiente médio, diâmetro e VTI da via de saída e VTI aórtico para conferir a área por continuidade. Verifique fluxo e PA se houver discordância.","aortic");
+    if(d.asContext||n.av>=2.6||n.grad>=20||isNum(n.ava)&&n.ava<=1.5)tip("doppler","Rever a hemodinâmica aórtica","Examine múltiplas janelas com Doppler contínuo, incluindo paraesternal direita se viável. Documente maior velocidade, gradiente médio, diâmetro e VTI da via de saída e VTI aórtico para conferir a área por continuidade. Verifique fluxo e PA se houver discordância.","aortic");
     if(d.mitral?.includes("Prolapso")||d.mr&&d.mr!=="ausente")tip("findings","Caracterize a insuficiência mitral","Confirme o mecanismo e o segmento em múltiplos planos. Integre Doppler colorido e contínuo, vena contracta quando aplicável e repercussão em AE e VE. Um jato excêntrico pode parecer pequeno.","mitral");
     if(d.imtOn)tip("carotid","A aquisição vascular tem protocolo próprio","Confirme o segmento, a técnica e a ausência de placa na região medida. Distâncias pontuais ficam sem curva. A EIM isolada não define risco nem substitui a pesquisa de placa.","carotid");
     tip("review","Antes de liberar a simulação","Revise função de ambos os ventrículos, valvopatias, achados positivos e negativos pertinentes, qualidade técnica e comparação com exames disponíveis. A conclusão cabe ao médico.","report");
@@ -205,12 +263,13 @@ function guide(d, x) {
     if(isNum(x.ef)&&!d.method)missing.push("Informe o método da FEVE.");
     if(!x.rows.length)missing.push("Preencha as medidas do estudo.");
     if(!d.summary?.trim())missing.push("Redija a síntese médica.");
+    if(x.aortic.include&&!x.aortic.note)missing.push("Preencha a observação ao clínico ou desmarque sua inclusão.");
     if(d.prior&&!d.comparison?.trim())missing.push("Registre a comparação com o exame anterior.");
     if(d.custom!=null && !d.custom.trim())missing.push("Complete ou restaure a descrição.");
     if(d.custom!=null && d.baseText!==x.generated)missing.push("A descrição editada precisa ser reconciliada com os dados atuais.");
     return missing;
   }
-  return {blank,sample,fields,groups,sources,assess,guide,review,num,fmt,brDate,sexName,safe,isNum,
+  return {blank,sample,aorticSample,fields,groups,sources,assess,guide,review,num,fmt,brDate,sexName,safe,isNum,
     curve:(age,sex,model)=>imt.compare(age,sex).find(row=>row.id===model)};
 })();
 if(typeof module!=="undefined") module.exports=EchoCore;
